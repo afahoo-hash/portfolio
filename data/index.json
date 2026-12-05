@@ -1,0 +1,6 @@
+{
+  "default": "model",
+  "portfolios": [
+    { "slug": "model", "name": "نموذج ملف الإنجاز" }
+  ]
+}

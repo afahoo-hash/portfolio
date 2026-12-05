@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>النسخة الطباعية — ملف الإنجاز</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<style>
+  :root { --primary: #0f5e63; --accent: #c9a227; }
+  body { margin: 0; background: #e9eeee; font-family: 'Tajawal', sans-serif; direction: rtl; }
+  .ui { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: .8rem 1.2rem; color: #1f2a2e; line-height: 1.7; }
+  .ui .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; max-width: 1100px; margin: auto; }
+  .ui h1 { font-size: 1.15rem; margin: 0; color: var(--primary); font-weight: 800; flex: 1; min-width: 220px; }
+  .ui .btn { display: inline-flex; align-items: center; gap: .4em; border: 0; border-radius: 10px; padding: .55em 1em; background: var(--primary); color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+  .ui .btn.gold { background: var(--accent); color: #1c1a10; }
+  .ui .btn.soft { background: #e7f0f0; color: var(--primary); }
+  .ui .btn:disabled { opacity: .5; cursor: default; }
+  .ui details { max-width: 1100px; margin: .5rem auto 0; }
+  .ui summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+  .ui .opts { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: .5rem 0; }
+  .ui label { cursor: pointer; }
+  .ui .status { max-width: 1100px; margin: .4rem auto 0; font-size: .95rem; color: #52646a; }
+  .ui .tip { max-width: 1100px; margin: .5rem auto 0; background: #fff8e6; border: 1px solid #f0dca0; border-radius: 10px; padding: .6rem .9rem; font-size: .93rem; display: none; }
+  .ui .tip.show { display: block; }
+  .merge { max-width: 1100px; margin: .6rem auto 0; display: none; }
+  .merge.show { display: block; }
+  .drop { border: 2px dashed var(--primary); border-radius: 14px; padding: 1.2rem; text-align: center; background: #f3f8f8; cursor: pointer; }
+  .drop.over { background: #e2efef; }
+  .drop strong { display: block; color: var(--primary); font-size: 1.1rem; }
+  .err { color: #b42318; }
+  .ok { color: #13795b; }
+  #preview { padding: 1.2rem 0 3rem; }
+  .pagedjs_pages { margin: auto; }
+  .pagedjs_page { background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.15); margin: 0 auto 1.2rem; }
+  /* Paged.js يكتشف تجاوز المحتوى لحدود الصفحة بافتراض اتجاه أعمدة من اليسار لليمين؛
+     نُبقي حاوية الأعمدة LTR والمحتوى نفسه RTL حتى لا يضيع أي محتوى */
+  .pagedjs_page_content { direction: ltr; }
+  .pagedjs_page_content > div { direction: rtl; }
+  /* الصفحات الأفقية: أبعاد الورقة كاملة لـ Paged.js */
+  .pagedjs_page.pagedjs_landscape_page {
+    --pagedjs-width: 297mm; --pagedjs-height: 210mm;
+    --pagedjs-width-left: 297mm; --pagedjs-height-left: 210mm;
+    --pagedjs-width-right: 297mm; --pagedjs-height-right: 210mm;
+  }
+  /* الترويسة تمتد بعرض الصفحة */
+  .pagedjs_margin-top { grid-template-columns: 0 1fr 0 !important; }
+  .pagedjs_margin-top-center { width: 100% !important; }
+  @media print {
+    .ui { display: none !important; }
+    body { background: #fff; }
+    #preview { padding: 0; }
+    .pagedjs_page { box-shadow: none !important; margin: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="ui" id="ui">
+  <div class="row">
+    <h1 id="uiTitle"><i class="fa-solid fa-print"></i> النسخة الطباعية</h1>
+    <button class="btn soft" id="btnPrint" disabled><i class="fa-solid fa-print"></i> طباعة</button>
+    <button class="btn gold" id="btnPdf" disabled><i class="fa-solid fa-file-pdf"></i> تصدير PDF</button>
+    <button class="btn soft" id="btnMergeShow" style="display:none"><i class="fa-solid fa-paperclip"></i> دمج المرفقات</button>
+  </div>
+  <details id="optsBox">
+    <summary>خيارات النسخة الكاملة (الأقسام، الغلاف، الفهرس)</summary>
+    <div class="opts" id="opts"></div>
+    <button class="btn soft" id="btnApply"><i class="fa-solid fa-rotate"></i> تحديث المعاينة</button>
+  </details>
+  <div class="status" id="status">جارٍ تجهيز المعاينة…</div>
+  <div class="tip" id="tipPdf">
+    في نافذة الطباعة اختاري <b>الوجهة: حفظ بتنسيق PDF</b>، واتركي المقياس <b>افتراضي (100%)</b>، ثم اضغطي حفظ.
+    <span id="tipMerge"></span>
+    <br><small>أفضل نتيجة من الحاسوب عبر متصفح Chrome أو Edge.</small>
+  </div>
+  <div class="merge" id="merge">
+    <div class="drop" id="drop">
+      <strong><i class="fa-solid fa-file-import"></i> اسحبي ملف PDF الذي حفظتِه وأفلتيه هنا</strong>
+      أو اضغطي هنا لاختياره — سيُدمج مع صفحات المرفقات الأصلية ويُنزَّل الملف النهائي.
+      <input type="file" id="mergeInput" accept="application/pdf" hidden>
+    </div>
+    <div class="status" id="mergeStatus"></div>
+  </div>
+</div>
+<div id="source" hidden></div>
+<div id="preview"></div>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/print.js"></script>
+</body>
+</html>

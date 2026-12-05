@@ -1,0 +1,153 @@
+/* تصميم النسخة الطباعية — مستقل عن تصميم الموقع، تعالجه Paged.js */
+@page {
+  size: A4;
+  margin: 26mm 16mm 18mm 16mm;
+  @top-center { content: element(runHead); width: 100%; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-center { content: counter(page); font-family: 'Tajawal'; font-size: 10pt; color: #6b7a80; vertical-align: middle; }
+}
+@page cover {
+  margin: 0;
+  @top-center { content: none; }
+  @bottom-center { content: none; }
+}
+@page landscape {
+  size: A4 landscape;
+}
+
+html, body { direction: rtl; }
+body { font-family: 'Tajawal', sans-serif; color: #1f2a2e; font-size: 11.5pt; line-height: 1.8; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+
+/* الترويسة المتكررة */
+.run-head {
+  position: running(runHead);
+  display: block; width: 100%; text-align: right;
+  border-bottom: 0.6mm solid var(--primary); padding-bottom: 1.5mm;
+  font-size: 9.5pt; color: #42545a; line-height: 12mm; white-space: nowrap;
+}
+.run-head img { height: 12mm; width: auto; vertical-align: middle; margin-left: 5mm; }
+.run-head .rh-title { vertical-align: middle; font-weight: 700; color: var(--primary); font-size: 10.5pt; }
+.run-head .rh-name { float: left; color: #52646a; font-weight: 500; }
+.run-head .rh-bar { display: none; }
+
+/* الغلاف */
+.cover {
+  page: cover;
+  height: 297mm; width: 210mm; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: #fff;
+}
+.cover .c-bg { position: absolute; inset: 0; width: 210mm; height: 297mm; object-fit: cover; }
+.cover .c-box { position: relative; z-index: 2; padding: 14mm 16mm; max-width: 170mm; }
+.cover.with-panel .c-box { background: rgba(255,255,255,.82); border-radius: 6mm; box-shadow: 0 2mm 8mm rgba(0,0,0,.12); }
+.cover.txt-light.with-panel .c-box { background: rgba(10,30,32,.55); }
+.cover .c-logo { width: 58mm; height: auto; margin-bottom: 14mm; }
+.cover .c-title { font-size: 36pt; font-weight: 800; color: var(--primary); margin: 0 0 6mm; line-height: 1.3; }
+.cover .c-div { display: flex; align-items: center; justify-content: center; gap: 3mm; margin: 0 auto 10mm; }
+.cover .c-div span { width: 26mm; height: 0.6mm; background: var(--accent); }
+.cover .c-div i { width: 3.4mm; height: 3.4mm; background: var(--accent); transform: rotate(45deg); }
+.cover .c-name { display: inline-block; font-size: 21pt; font-weight: 700; color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, #fff); border: 0.5mm solid color-mix(in srgb, var(--primary) 25%, #fff); border-radius: 12mm; padding: 2.5mm 14mm; margin-bottom: 6mm; }
+.cover .c-year { font-size: 14pt; color: #52646a; font-weight: 500; }
+.cover.txt-light .c-title, .cover.txt-light .c-year { color: #fff; }
+.cover.txt-light .c-name { color: #fff; background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.45); }
+.cover.has-bg.txt-dark .c-name { background: rgba(255,255,255,.7); }
+/* الغلاف الافتراضي بدون صورة */
+.cover.plain .c-frame { position: absolute; inset: 11mm; border: 0.7mm solid var(--primary); border-radius: 3mm; z-index: 1; }
+.cover.plain .c-frame::after { content: ''; position: absolute; inset: 2mm; border: 0.3mm solid var(--accent); border-radius: 2mm; }
+.cover.plain .c-deco { position: absolute; border-radius: 50%; z-index: 0; }
+.cover.plain .d1 { width: 150mm; height: 150mm; top: -60mm; left: -55mm; background: radial-gradient(circle, color-mix(in srgb, var(--primary) 16%, #fff) 0%, #fff 70%); }
+.cover.plain .d2 { width: 130mm; height: 130mm; bottom: -50mm; right: -45mm; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, #fff) 0%, #fff 70%); }
+.cover.plain .c-foot { position: absolute; bottom: 11mm; left: 11mm; right: 11mm; height: 9mm; background: var(--primary); border-radius: 0 0 3mm 3mm; z-index: 1; }
+.cover.plain .c-foot::before { content: ''; position: absolute; top: -1.4mm; left: 0; right: 0; height: 1.4mm; background: var(--accent); }
+
+/* الفهرس */
+.toc { break-before: page; }
+.toc h1 { font-size: 20pt; color: var(--primary); margin: 0 0 6mm; border-bottom: 0.8mm solid var(--accent); display: inline-block; padding-bottom: 1mm; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { break-inside: avoid; }
+.toc li a { display: flex; align-items: baseline; text-decoration: none; color: #1f2a2e; }
+.toc li a .t { flex: 0 1 auto; }
+.toc li a::after { content: target-counter(attr(href), page); margin-right: auto; padding-right: 2mm; font-weight: 700; color: var(--primary); }
+.toc li a .dots { flex: 1; border-bottom: 0.3mm dotted #a9b6ba; margin: 0 2mm; transform: translateY(-1.2mm); }
+.toc .toc-sec { margin-top: 4mm; font-weight: 800; font-size: 13pt; color: var(--primary); }
+.toc .toc-sec a { color: var(--primary); }
+.toc .toc-page { padding-right: 6mm; font-size: 11.5pt; padding-top: 1mm; }
+
+/* الأقسام والصفحات */
+.p-page { break-before: page; }
+.first-in-scope { break-before: auto !important; }
+.sec-divider { break-before: page; text-align: center; padding-top: 62mm; }
+.sec-divider .sd-num { display: inline-block; background: var(--accent); color: #1c1a10; font-weight: 800; font-size: 12pt; padding: 1mm 7mm; border-radius: 10mm; margin-bottom: 7mm; }
+.sec-divider .sd-title { font-size: 32pt; font-weight: 800; color: var(--primary); margin: 0 0 5mm; line-height: 1.3; }
+.sec-divider .sd-line { width: 36mm; height: 1.4mm; background: var(--accent); border-radius: 1mm; margin: 0 auto 12mm; }
+.sec-divider .sd-list { list-style: none; margin: 0 auto; padding: 0; display: inline-block; text-align: right; min-width: 90mm; }
+.sec-divider .sd-list li { font-size: 13pt; color: #2f3e43; padding: 2mm 4mm; border-bottom: 0.3mm dashed #cfd9dc; }
+.sec-divider .sd-list li::before { content: ''; display: inline-block; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--primary); margin-left: 3mm; vertical-align: middle; }
+.pg-title { font-size: 15.5pt; font-weight: 800; color: var(--primary); margin: 0 0 4mm; padding-bottom: 1.2mm; border-bottom: 0.5mm solid #dfe6e8; break-after: avoid; }
+.pg-title::before { content: ''; display: inline-block; width: 2.6mm; height: 2.6mm; background: var(--accent); border-radius: 50%; margin-left: 2.5mm; vertical-align: middle; }
+
+.b-heading { font-size: 13pt; font-weight: 800; color: var(--primary); margin: 5mm 0 2mm; break-after: avoid; }
+.b-text { orphans: 3; widows: 3; text-align: justify; }
+.b-text p { margin: 0 0 2.5mm; }
+.b-text ul, .b-text ol { margin: 0 0 2.5mm; padding-right: 6mm; }
+
+.b-table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 10.5pt; }
+.b-table.small { break-inside: avoid; }
+.b-table th, .b-table td { border: 0.3mm solid #cfd9dc; padding: 1.6mm 2.6mm; text-align: right; vertical-align: top; }
+.b-table thead th { background: var(--primary); color: #fff; font-weight: 700; }
+.b-table tbody th { background: #eef4f4; color: var(--primary); font-weight: 700; width: 34%; }
+.b-table tr { break-inside: avoid; }
+.b-table tbody tr:nth-child(even) td { background: #f8fafa; }
+
+.b-image { margin: 4mm 0; text-align: center; break-inside: avoid; }
+.b-image img { max-width: 100%; max-height: 165mm; width: auto; height: auto; border-radius: 1.5mm; }
+.b-image figcaption, .ev-grid figcaption { font-size: 9.5pt; color: #5d6f75; margin-top: 1.5mm; }
+
+.b-evidence { border: 0.3mm solid #e2e8ea; border-right: 1.6mm solid var(--accent); border-radius: 2mm; padding: 3mm 4mm; margin: 4mm 0; background: #fffdf6; }
+.b-evidence.small { break-inside: avoid; }
+.ev-head { font-weight: 800; color: var(--primary); font-size: 12pt; break-after: avoid; }
+.ev-desc { margin: 1mm 0 2mm; break-after: avoid; }
+.ev-grid { text-align: center; font-size: 0; }
+.ev-grid figure { display: inline-block; vertical-align: top; margin: 0 1.5mm 3mm; width: calc(50% - 3mm); text-align: center; break-inside: avoid; font-size: 11.5pt; }
+.ev-grid.one figure { width: 100%; }
+.ev-grid img { max-width: 100%; max-height: 95mm; width: auto; height: auto; border-radius: 1.2mm; }
+.ev-grid.one img { max-height: 150mm; }
+
+.qr-block { display: block; border: 0.3mm solid #e2e8ea; border-radius: 2mm; padding: 3mm 4mm; margin: 4mm 0; break-inside: avoid; }
+.qr-block .qr { display: inline-block; vertical-align: middle; width: 28mm; height: 28mm; margin-left: 5mm; }
+.qr-block .qr-text { display: inline-block; vertical-align: middle; max-width: 130mm; }
+.qr-block .qr svg { width: 100%; height: 100%; }
+.qr-block strong { display: block; color: var(--primary); font-size: 12pt; }
+.qr-block span { color: #5d6f75; font-size: 10pt; }
+
+
+/* ميثاق الأداء — بألوان النموذج الرسمي */
+.charter { margin: 3mm 0 5mm; break-inside: avoid; }
+.ch-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; }
+.ch-table td, .ch-table th { border: 0.45mm solid #074f6a; padding: 1.6mm 2mm; text-align: right; vertical-align: middle; word-wrap: break-word; }
+.ch-table .ch-title { text-align: center; color: #541b4d; font-weight: 800; font-size: 15pt; padding: 6mm 2mm; }
+.ch-table .ch-band { background: #fbece5; text-align: center; font-size: 13pt; font-weight: 700; }
+.ch-table .ch-head th, .ch-table thead th { background: #f2ceed; color: #1f2a2e; font-weight: 800; text-align: center; }
+.ch-table .ch-n { text-align: center; font-weight: 700; }
+.ch-table .ch-row td:not(:nth-child(2)) { text-align: center; }
+.ch-table .ch-row td { height: 9mm; }
+.ch-table .ch-total td { background: #f2ceed; font-weight: 700; text-align: center; }
+.ch-table tbody tr:nth-child(even) td { background: transparent; }
+.ch-table .ch-total td { background: #f2ceed; }
+.ch-table tbody th { background: #fff; color: #1f2a2e; width: auto; }
+.charter.manual .ch-cap { border: 0.45mm solid #074f6a; border-bottom: 0; text-align: center; color: #541b4d; font-weight: 800; font-size: 15pt; padding: 5mm 2mm; }
+.charter.manual .ch-table { margin: 0; }
+.charter-img img { max-height: 225mm; }
+
+/* صفحات المرفقات: كل صفحة من ملف PDF في صفحة مستقلة */
+.att-page { break-before: page; text-align: center; }
+.after-att { break-before: page; }
+.att-page.land { page: landscape; }
+.att-page .att-title { text-align: right; }
+.att-page img { display: block; margin: 0 auto; max-width: 100%; width: auto; height: auto; }
+.att-page.port img { max-height: 248mm; }
+.att-page.port.with-title img { max-height: 228mm; }
+.att-page.land img { max-height: 161mm; }
+.att-page.land.with-title img { max-height: 141mm; }
+.att-missing { border: 0.4mm dashed #c0392b; color: #c0392b; padding: 6mm; border-radius: 2mm; break-inside: avoid; }
+.empty-doc { text-align: center; color: #6b7a80; padding-top: 40mm; }
