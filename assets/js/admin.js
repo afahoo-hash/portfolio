@@ -81,7 +81,8 @@
   }
   async function saveDraft() {
     const key = draftKey();
-    await idb.set(key, { draft: st.draft, files: st.files, baseSha: st.remote.sha, savedAt: Date.now() });
+    // base: نص المحتوى المنشور الذي بُنيت عليه هذه التعديلات (لاكتشاف أي تعديل على المحتوى نفسه من مكان آخر)
+    await idb.set(key, { draft: st.draft, files: st.files, base: baseTexts(), baseSha: st.remote.sha, savedAt: Date.now() });
   }
   const draftKey = () => 'draft:' + st.cfg.owner + '/' + st.cfg.repo;
 
@@ -176,6 +177,7 @@
         st.draft.deleted = st.draft.deleted || [];
         st.files = saved.files || {};
         st.restored = saved.baseSha !== st.remote.sha ? 'other' : 'same';
+        st.base = saved.base || null;
       } else {
         st.draft = { index: clone(st.remote.index), p: {}, deleted: [] };
       }
@@ -877,12 +879,14 @@
         nFiles ? h('li', null, 'رفع ' + nFiles + ' ملف (صور ومرفقات)') : '',
         nDel ? h('li', null, 'حذف ' + nDel + ' ملف لم يعد مستخدمًا') : ''),
       h('div', { class: 'progress' }, bar), status,
-      h('div', { class: 'acts' }, go, h('button', { class: 'btn btn-ghost', onclick: () => m.remove() }, 'إلغاء')));
+      h('div', { class: 'acts' }, go, h('button', { class: 'btn btn-ghost', id: 'pubClose', onclick: () => m.remove() }, 'إلغاء')));
     go.onclick = async () => {
       go.disabled = true; m.dataset.locked = '1';
       try {
-        const head = await st.gh.headSha();
-        if ((head !== st.remote.sha || st.restored === 'other') && !confirm('تم نشر تعديلات أخرى على الموقع (من جهاز آخر) بعد بدء تعديلاتك هذه.\nإذا تابعتِ ستحلّ تعديلاتك هذه محلها في الملفات المعدّلة. متابعة؟')) { go.disabled = false; delete m.dataset.locked; return; }
+        // التنبيه فقط إذا تغيّر محتوى ملف الإنجاز نفسه من مكان آخر (رفع ملفات الموقع من GitHub لا يُعد تعارضًا)
+        status.textContent = 'جارٍ التحقق من عدم وجود تعديلات أخرى على المحتوى…';
+        const conflicts = await findConflicts(changes);
+        if (conflicts.length && !confirm('تم تعديل محتوى ' + conflicts.join('، ') + ' من مكان آخر (جهاز أو متصفح آخر) بعد بدء تعديلاتك هذه.\nإذا تابعتِ ستحلّ تعديلاتك محل ذلك التعديل. متابعة؟')) { go.disabled = false; delete m.dataset.locked; status.textContent = ''; return; }
         status.textContent = 'جارٍ تجهيز روابط الملفات…';
         await addFolderPages(changes);
         const sha = await st.gh.commit(changes, 'تحديث ملف الإنجاز', (i, n, p) => {
@@ -892,6 +896,7 @@
         bar.style.width = '100%';
         st.remote.sha = sha;
         st.restored = 'same';
+        st.base = null;
         changes.forEach((c) => { if (c.text) st.remote.text[c.path] = c.text.replace(/\n$/, ''); if (c.remove && c.path.startsWith('data/p/')) delete st.remote.text[c.path]; });
         st.files = {};
         st.draft.deleted = [];
@@ -899,6 +904,7 @@
         await idb.del(draftKey());
         status.innerHTML = '<span class="ok">تم النشر بنجاح ✔ — يظهر التحديث للزوار خلال دقيقة إلى دقيقتين.</span>';
         go.remove(); delete m.dataset.locked;
+        const cl = m.querySelector('#pubClose'); if (cl) cl.textContent = 'إغلاق';
         render();
       } catch (e) {
         console.error(e);
@@ -906,6 +912,33 @@
         status.innerHTML = '<span class="err">تعذر النشر: ' + esc(e.status === 401 ? 'انتهت صلاحية المفتاح.' : e.message) + ' — تعديلاتك ما زالت محفوظة على هذا الجهاز.</span>';
       }
     };
+  }
+
+  function baseTexts() {
+    const out = {};
+    const src = st.base || {};
+    for (const k in st.remote.text) out[k] = k in src ? src[k] : st.remote.text[k];
+    for (const k in src) if (!(k in out)) out[k] = src[k];
+    return out;
+  }
+  async function findConflicts(changes) {
+    const base = baseTexts();
+    const names = [];
+    for (const c of changes) {
+      if (!c.text || !c.path.startsWith('data/')) continue;
+      let cur = null;
+      try { cur = stable(JSON.parse(await st.gh.readText(c.path))); } catch (e) { if (e.status !== 404) throw e; }
+      const was = base[c.path] === undefined ? null : base[c.path];
+      if (cur !== was) {
+        if (c.path === 'data/index.json') names.push('قائمة الملفات');
+        else {
+          const sl = c.path.replace('data/p/', '').replace('.json', '');
+          const e = st.draft.index.portfolios.find((p) => p.slug === sl);
+          names.push('ملف «' + ((e && e.name) || sl) + '»');
+        }
+      }
+    }
+    return names;
   }
 
   /* صفحة قصيرة لكل ملف إنجاز: portfolio/<المعرّف>/ — نسخة من صفحة العرض تقرأ من المجلد الأعلى */
