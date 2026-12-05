@@ -22,11 +22,15 @@
   document.title = (s.title || 'ملف الإنجاز') + (s.employeeName ? ' — ' + s.employeeName : '');
   document.getElementById('siteTitle').textContent = s.title || 'ملف الإنجاز';
   document.getElementById('siteSub').textContent = [s.employeeName, s.academicYear].filter(Boolean).join(' • ');
-  if (s.logo) document.getElementById('logo').src = s.logo;
+  if (s.logo) document.getElementById('logo').src = PF.fileUrl(s.logo);
   else document.getElementById('logo').style.display = 'none';
 
+  // أزرار الطباعة والتصدير تظهر لصاحبة لوحة التحرير فقط (المتصفح الذي سُجّل فيه الدخول للوحة)
+  const isOwner = (() => {
+    try { const c = JSON.parse(localStorage.getItem('pf-github') || 'null'); return !!(c && c.token); } catch (e) { return false; }
+  })();
   const qs = (extra) => '?p=' + encodeURIComponent(slug) + (extra || '');
-  const printUrl = (extra) => 'print.html' + qs(extra);
+  const printUrl = (extra) => PF.ROOT + 'print.html' + qs(extra);
 
   function buildNav(currentId) {
     let html = '<ul><li class="' + (!currentId ? 'active' : '') + '"><a href="#/"><i class="fa-solid fa-house"></i> الرئيسية</a></li>';
@@ -51,10 +55,10 @@
   function renderHome() {
     buildNav(null);
     main.innerHTML =
-      '<section class="hero"' + (s.coverBg ? ' style="background-image:linear-gradient(rgba(8,40,44,.55),rgba(8,40,44,.55)),url(\'' + esc(s.coverBg) + '\');background-size:cover;background-position:center"' : '') + '><h1>' + esc(s.title || 'ملف الإنجاز') + '</h1>' +
+      '<section class="hero"' + (s.coverBg ? ' style="background-image:linear-gradient(rgba(8,40,44,.55),rgba(8,40,44,.55)),url(\'' + esc(PF.fileUrl(s.coverBg)) + '\');background-size:cover;background-position:center"' : '') + '><h1>' + esc(s.title || 'ملف الإنجاز') + '</h1>' +
       (s.employeeName ? '<div class="name">' + esc(s.employeeName) + '</div>' : '') +
       (s.academicYear ? '<div class="year">العام الدراسي ' + esc(s.academicYear) + '</div>' : '') + '</section>' +
-      '<div class="home-actions"><a class="btn btn-gold" target="_blank" rel="noopener" href="' + printUrl('&scope=all') + '"><i class="fa-solid fa-file-pdf"></i> تصدير ملف الإنجاز كاملًا</a></div>' +
+      (isOwner ? '<div class="home-actions"><a class="btn btn-gold" target="_blank" rel="noopener" href="' + printUrl('&scope=all') + '"><i class="fa-solid fa-file-pdf"></i> تصدير ملف الإنجاز كاملًا</a></div>' : '') +
       '<div class="toc-grid">' + data.sections.map((sec) => '<div class="toc-card"><h2>' + esc(sec.title) + '</h2><ul>' +
         sec.pages.map((p) => '<li><a href="#/' + esc(p.id) + '"><i class="fa-solid fa-circle"></i>' + esc(p.title) + '</a></li>').join('') + '</ul></div>').join('') + '</div>';
   }
@@ -72,11 +76,11 @@
       '<article class="page-card">' +
       '<div class="crumb">' + esc(section.title) + '</div>' +
       '<h1 class="page-title">' + esc(page.title) + '</h1>' +
-      '<div class="page-actions">' +
+      (isOwner ? '<div class="page-actions">' +
       '<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + printUrl('&scope=page&page=' + encodeURIComponent(id) + '&mode=print') + '"><i class="fa-solid fa-print"></i> طباعة الصفحة</a>' +
       '<a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="' + printUrl('&scope=page&page=' + encodeURIComponent(id) + '&mode=pdf') + '"><i class="fa-solid fa-file-arrow-down"></i> تصدير الصفحة PDF</a>' +
       '<a class="btn btn-gold btn-sm" target="_blank" rel="noopener" href="' + printUrl('&scope=all') + '"><i class="fa-solid fa-file-pdf"></i> تصدير الملف كاملًا</a>' +
-      '</div>' +
+      '</div>' : '') +
       (body || '<p class="empty-note">لا يوجد محتوى في هذه الصفحة بعد.</p>') +
       '</article>' +
       '<div class="pager">' +
@@ -96,7 +100,7 @@
 
   /* Ctrl+P يفتح النسخة الطباعية بدل طباعة واجهة الموقع */
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
+    if (isOwner && (e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
       e.preventDefault();
       const id = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
       window.open(id ? printUrl('&scope=page&page=' + encodeURIComponent(id) + '&mode=print') : printUrl('&scope=all'), '_blank');

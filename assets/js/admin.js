@@ -599,7 +599,7 @@
     const s = d.settings = d.settings || {};
     const entry = st.draft.index.portfolios.find((p) => p.slug === st.slug);
     const base = location.href.replace(/admin\.html.*$/, '');
-    const link = base + '?p=' + encodeURIComponent(st.slug);
+    const link = base + st.slug + '/';
     const fieldText = (label, key, ph) => h('label', { class: 'field' }, h('span', null, label), h('input', { type: 'text', value: s[key] || '', placeholder: ph || '', oninput: (e) => {
       s[key] = e.target.value;
       if (key === 'employeeName' && entry) { entry.name = e.target.value || entry.slug; const o = document.querySelector('.topbar select option[value="' + st.slug + '"]'); if (o) o.textContent = entry.name; }
@@ -628,7 +628,7 @@
       h('div', { class: 'grid2' }, logo('شعار الموقع', 'logo'), logo('شعار النسخة المطبوعة', 'printLogo')),
       h('h3', null, 'الروابط'),
       h('div', { class: 'field' }, h('span', null, 'رابط ملف الإنجاز (للمشاركة أو للتضمين في Google Sites)'), copyRow(link),
-        h('small', null, 'في Google Sites: إدراج ← تضمين ← «عن طريق عنوان URL» ← الصقي الرابط.')),
+        h('small', null, 'يعمل هذا الرابط بعد أول نشر للملف. في Google Sites: إدراج ← تضمين ← «عن طريق عنوان URL» ← الصقي الرابط.')),
       h('label', { class: 'field' }, h('span', null, h('input', { type: 'checkbox', checked: st.draft.index.default === st.slug, onchange: (e) => { if (e.target.checked) st.draft.index.default = st.slug; changed(); } }), ' يظهر هذا الملف عند فتح رابط الموقع بدون تحديد ملف')),
       h('div', { class: 'danger' }, h('h4', null, 'حذف ملف الإنجاز'),
         h('p', { class: 'muted', style: 'margin:.2rem 0 .6rem' }, 'يُحذف الملف وكل صوره ومرفقاته من الموقع بعد النشر.'),
@@ -697,6 +697,7 @@
         h('button', { class: 'btn', onclick: async () => {
           const sl = slug.value.trim().toLowerCase();
           if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(sl)) { err.textContent = 'المعرّف غير صالح.'; return; }
+          if (PF.RESERVED.includes(sl)) { err.textContent = 'هذا المعرّف محجوز للموقع، اختاري غيره.'; return; }
           if (st.draft.index.portfolios.some((p) => p.slug === sl) || st.draft.p[sl]) { err.textContent = 'هذا المعرّف مستخدم.'; return; }
           let data;
           try {
@@ -882,6 +883,8 @@
       try {
         const head = await st.gh.headSha();
         if ((head !== st.remote.sha || st.restored === 'other') && !confirm('تم نشر تعديلات أخرى على الموقع (من جهاز آخر) بعد بدء تعديلاتك هذه.\nإذا تابعتِ ستحلّ تعديلاتك هذه محلها في الملفات المعدّلة. متابعة؟')) { go.disabled = false; delete m.dataset.locked; return; }
+        status.textContent = 'جارٍ تجهيز روابط الملفات…';
+        await addFolderPages(changes);
         const sha = await st.gh.commit(changes, 'تحديث ملف الإنجاز', (i, n, p) => {
           bar.style.width = Math.round((i / n) * 90) + '%';
           status.textContent = 'جارٍ الرفع (' + i + ' / ' + n + ')…';
@@ -903,6 +906,20 @@
         status.innerHTML = '<span class="err">تعذر النشر: ' + esc(e.status === 401 ? 'انتهت صلاحية المفتاح.' : e.message) + ' — تعديلاتك ما زالت محفوظة على هذا الجهاز.</span>';
       }
     };
+  }
+
+  /* صفحة قصيرة لكل ملف إنجاز: portfolio/<المعرّف>/ — نسخة من صفحة العرض تقرأ من المجلد الأعلى */
+  async function addFolderPages(changes) {
+    const tpl = await st.gh.readText('index.html');
+    for (const p of st.draft.index.portfolios) {
+      const page = tpl
+        .replace(/(href|src)="assets\//g, '$1="../assets/')
+        .replace('<script src="../assets/js/common.js">', '<script>window.PF_ROOT = "../"; window.PF_SLUG = ' + JSON.stringify(p.slug) + ';</script>\n<script src="../assets/js/common.js">');
+      changes.push({ path: p.slug + '/index.html', text: page });
+    }
+    for (const slug of st.draft.deleted) {
+      try { await st.gh.readText(slug + '/index.html'); changes.push({ path: slug + '/index.html', remove: true }); } catch (e) { /* غير موجودة */ }
+    }
   }
 
   async function discardAll() {

@@ -84,10 +84,13 @@
   function isExternal(src) { return /^https?:\/\//i.test(String(src || '')); }
 
   /* يحوّل مسار ملف إلى رابط. في لوحة التحرير يمكن تمرير خريطة للملفات غير المنشورة */
+  /* صفحة الملف القصيرة (مثل portfolio/noura/) تقع داخل مجلد، فالمسارات تبدأ من المجلد الأعلى */
+  const ROOT = window.PF_ROOT || '';
   function fileUrl(src, overrides) {
     if (!src) return '';
     if (overrides && overrides[src]) return overrides[src];
-    return src;
+    if (/^(https?:|blob:|data:|\/)/i.test(src)) return src;
+    return ROOT + src;
   }
 
   function absUrl(src) {
@@ -101,11 +104,14 @@
     return r.json();
   }
 
-  async function loadIndex() { return fetchJSON('data/index.json'); }
-  async function loadPortfolio(slug) { return fetchJSON('data/p/' + encodeURIComponent(slug) + '.json'); }
+  async function loadIndex() { return fetchJSON(ROOT + 'data/index.json'); }
+  async function loadPortfolio(slug) { return fetchJSON(ROOT + 'data/p/' + encodeURIComponent(slug) + '.json'); }
+
+  // معرّفات محجوزة لا تصلح أسماءً لمجلدات الملفات
+  const RESERVED = ['assets', 'data', 'files', 'index', 'admin', 'print', 'readme'];
 
   function currentSlug(index) {
-    const q = new URLSearchParams(location.search).get('p');
+    const q = window.PF_SLUG || new URLSearchParams(location.search).get('p');
     if (q && index.portfolios.some((p) => p.slug === q)) return q;
     return index.default || (index.portfolios[0] && index.portfolios[0].slug);
   }
@@ -259,7 +265,7 @@
   }
 
   window.PF = {
-    LIBS, BLOCK_TYPES, loadScript, esc, sanitize, uid, youtubeId, isExternal, fileUrl, absUrl,
+    ROOT, RESERVED, LIBS, BLOCK_TYPES, loadScript, esc, sanitize, uid, youtubeId, isExternal, fileUrl, absUrl,
     fetchJSON, loadIndex, loadPortfolio, currentSlug, applyTheme, allPages, findPage,
     renderBlock, renderBlocks, renderTable, pageHasContent,
     renderCharter, charterHasContent, charterTotal, newCharter, CHARTER_FIELDS, CHARTER_COLS, CHARTER_TITLE, settings: null
