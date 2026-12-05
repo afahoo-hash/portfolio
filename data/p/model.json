@@ -51,7 +51,13 @@
     {
      "id": "p-vision",
      "title": "الرؤية والرسالة والقيم",
-     "blocks": []
+     "blocks": [
+      {
+       "id": "b-mxa3irqwirx2i",
+       "type": "text",
+       "html": "الرسالة"
+      }
+     ]
     },
     {
      "id": "p-tasks",
