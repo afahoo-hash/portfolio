@@ -1,0 +1,207 @@
+{
+ "version": 1,
+ "settings": {
+  "title": "ملف الإنجاز الوظيفي",
+  "employeeName": "",
+  "academicYear": "",
+  "primary": "#0f5e63",
+  "accent": "#c9a227",
+  "logo": "assets/img/moe-logo.png",
+  "printLogo": "assets/img/moe-logo.png"
+ },
+ "sections": [
+  {
+   "id": "s-intro",
+   "title": "التعريف",
+   "pages": [
+    {
+     "id": "p-intro",
+     "title": "مقدمة",
+     "blocks": []
+    },
+    {
+     "id": "p-jobdata",
+     "title": "البيانات الوظيفية",
+     "blocks": [
+      {
+       "id": "b-jobtable",
+       "type": "table",
+       "header": false,
+       "rows": [
+        [
+         "المسمى الوظيفي",
+         ""
+        ],
+        [
+         "المدرسة",
+         ""
+        ],
+        [
+         "إدارة التعليم",
+         ""
+        ],
+        [
+         "مديرة المدرسة",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "p-vision",
+     "title": "الرؤية والرسالة والقيم",
+     "blocks": []
+    },
+    {
+     "id": "p-tasks",
+     "title": "المهام الوظيفية",
+     "blocks": []
+    }
+   ]
+  },
+  {
+   "id": "s-goals",
+   "title": "الأهداف",
+   "pages": [
+    {
+     "id": "p-charter",
+     "title": "أهداف الميثاق",
+     "blocks": [
+      {
+       "id": "b-charter",
+       "type": "charter",
+       "mode": "form",
+       "form": {
+        "title": "ميثاق الأداء للموظف على الوظيفة غير الإشرافية",
+        "name": "",
+        "agency": "",
+        "jobTitle": "",
+        "dept": "",
+        "empNo": "",
+        "manager": "",
+        "goals": [
+         {
+          "goal": "",
+          "measure": "",
+          "weight": "",
+          "target": "",
+          "actual": ""
+         },
+         {
+          "goal": "",
+          "measure": "",
+          "weight": "",
+          "target": "",
+          "actual": ""
+         },
+         {
+          "goal": "",
+          "measure": "",
+          "weight": "",
+          "target": "",
+          "actual": ""
+         },
+         {
+          "goal": "",
+          "measure": "",
+          "weight": "",
+          "target": "",
+          "actual": ""
+         },
+         {
+          "goal": "",
+          "measure": "",
+          "weight": "",
+          "target": "",
+          "actual": ""
+         }
+        ]
+       },
+       "src": "",
+       "caption": "",
+       "manual": {
+        "title": "ميثاق الأداء للموظف على الوظيفة غير الإشرافية",
+        "header": true,
+        "rows": [
+         [
+          "م",
+          "الهدف",
+          "معيار القياس",
+          "الوزن النسبي",
+          "الناتج المستهدف",
+          "الناتج الفعلي"
+         ],
+         [
+          "1",
+          "",
+          "",
+          "",
+          "",
+          ""
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "p-goal1",
+     "title": "إنجاز الهدف الأول",
+     "blocks": []
+    },
+    {
+     "id": "p-goal2",
+     "title": "إنجاز الهدف الثاني",
+     "blocks": []
+    },
+    {
+     "id": "p-goal3",
+     "title": "إنجاز الهدف الثالث",
+     "blocks": []
+    },
+    {
+     "id": "p-goal4",
+     "title": "إنجاز الهدف الرابع",
+     "blocks": []
+    },
+    {
+     "id": "p-goal5",
+     "title": "إنجاز الهدف الخامس",
+     "blocks": []
+    },
+    {
+     "id": "p-goal6",
+     "title": "إنجاز الهدف السادس",
+     "blocks": []
+    }
+   ]
+  },
+  {
+   "id": "s-growth",
+   "title": "التطوير والتميز",
+   "pages": [
+    {
+     "id": "p-courses",
+     "title": "الدورات التدريبية",
+     "blocks": []
+    },
+    {
+     "id": "p-merits",
+     "title": "الجدارات والمبادرات",
+     "blocks": []
+    },
+    {
+     "id": "p-volunteer",
+     "title": "التطوع",
+     "blocks": []
+    },
+    {
+     "id": "p-thanks",
+     "title": "شهادات الشكر",
+     "blocks": []
+    }
+   ]
+  }
+ ]
+}
