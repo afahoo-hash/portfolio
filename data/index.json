@@ -1,6 +1,9 @@
 {
-  "default": "model",
-  "portfolios": [
-    { "slug": "model", "name": "نموذج ملف الإنجاز" }
-  ]
+ "default": "model",
+ "portfolios": [
+  {
+   "slug": "model",
+   "name": "نورة محمد"
+  }
+ ]
 }
