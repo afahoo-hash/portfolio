@@ -30,22 +30,25 @@
   const selSecs = params.has('sections') ? params.get('sections').split(',').filter(Boolean) : data.sections.map((s) => s.id);
   const withCover = scope === 'all' && params.get('cover') !== '0';
   const withToc = scope === 'all' && params.get('toc') !== '0';
+  const withClosing = scope === 'all' && S.closing !== false && params.get('closing') !== '0';
 
   if (scope === 'all') {
     $('uiTitle').innerHTML = '<i class="fa-solid fa-book"></i> النسخة الكاملة — ' + esc(S.employeeName || S.title || '');
     $('opts').innerHTML =
       '<label><input type="checkbox" id="oCover"' + (withCover ? ' checked' : '') + '> الغلاف</label>' +
       '<label><input type="checkbox" id="oToc"' + (withToc ? ' checked' : '') + '> الفهرس</label>' +
+      (S.closing !== false ? '<label><input type="checkbox" id="oClosing"' + (withClosing ? ' checked' : '') + '> صفحة الختام</label>' : '') +
       '<span style="color:#94a3a8">|</span>' +
       data.sections.map((s) => '<label><input type="checkbox" class="oSec" value="' + esc(s.id) + '"' + (selSecs.includes(s.id) ? ' checked' : '') + '> ' + esc(s.title) + '</label>').join('');
     $('btnApply').onclick = () => {
       const p = new URLSearchParams(location.search);
       p.set('cover', $('oCover').checked ? '1' : '0');
       p.set('toc', $('oToc').checked ? '1' : '0');
+      if ($('oClosing')) p.set('closing', $('oClosing').checked ? '1' : '0');
       p.set('sections', [...document.querySelectorAll('.oSec:checked')].map((x) => x.value).join(','));
       location.search = p.toString();
     };
-    if (params.get('sections') || params.get('cover') || params.get('toc')) $('optsBox').open = true;
+    if (params.get('sections') || params.get('cover') || params.get('toc') || params.get('closing')) $('optsBox').open = true;
   } else {
     $('optsBox').style.display = 'none';
     const f = PF.findPage(data, pageId);
@@ -179,6 +182,19 @@
     return { html: html + closer, articleBreak };
   }
 
+  // صفحة نصية قصيرة (مقدمة، بيانات، رؤية…): تُوزَّع على مساحة الصفحة بدل أن تتكدس في أعلاها
+  function isShortPage(p) {
+    const bl = (p.blocks || []).filter((b) => b.type !== 'heading' || b.text);
+    if (!bl.length || bl.some((b) => !['text', 'heading', 'table'].includes(b.type))) return false;
+    let chars = 0, rows = 0;
+    bl.forEach((b) => {
+      if (b.type === 'text') chars += String(b.html || '').replace(/<[^>]+>/g, '').length;
+      if (b.type === 'heading') chars += 60;
+      if (b.type === 'table') { rows += (b.rows || []).length; chars += (b.rows || []).flat().join('').length; }
+    });
+    return chars < 1700 && rows <= 14;
+  }
+
   async function buildContent() {
     const runHead = '<div class="run-head"><img src="' + esc(S.printLogo || S.logo || 'assets/img/moe-logo.png') + '" alt=""><span class="rh-title">' + esc(S.title || 'ملف الإنجاز') + '</span>' +
       (S.employeeName ? '<span class="rh-name">' + esc(S.employeeName) + '</span>' : '') + '<span class="rh-bar"></span></div>';
@@ -235,8 +251,18 @@
         const r = await buildPageBody(p, pend);
         let inner = r.html;
         if (!inner && scope === 'page') inner = pend.html + '<p class="empty-doc">لا يوجد محتوى في هذه الصفحة بعد.</p>';
-        if (inner) { body += '<article class="p-page' + (first ? ' first-in-scope' : '') + '">' + inner + '</article>'; first = false; }
+        if (inner) { body += '<article class="p-page' + (first ? ' first-in-scope' : '') + (isShortPage(p) ? ' p-short' : '') + '">' + inner + '</article>'; first = false; }
       }
+    }
+    if (withClosing && body) {
+      const bg = S.coverBg;
+      const cls = ['cover', 'closing', bg ? 'has-bg' : 'plain', S.coverText === 'light' ? 'txt-light' : 'txt-dark', bg && S.coverPanel ? 'with-panel' : ''].filter(Boolean).join(' ');
+      body += '<section class="' + cls + '">' +
+        (bg ? '<img class="c-bg" src="' + esc(bg) + '" alt="">' : '<div class="c-deco d1"></div><div class="c-deco d2"></div><div class="c-frame"></div>') +
+        '<div class="c-box"><div class="cl-text">' + esc(S.closingText || 'الحمد لله') + '</div>' +
+        '<div class="c-div"><span></span><i></i><span></span></div>' +
+        (S.employeeName ? '<div class="cl-name">' + esc(S.employeeName) + '</div>' : '') +
+        '</div>' + (bg ? '' : '<div class="c-foot"></div>') + '</section>';
     }
     if (!body && !withCover) body = '<div>' + head() + '<p class="empty-doc">لا يوجد محتوى للطباعة بعد.</p></div>';
     return html + body;

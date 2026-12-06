@@ -106,7 +106,7 @@ input:focus, textarea:focus, select:focus, .rte:focus { outline: 2px solid color
 .mode-tab { border: 1px solid #d5dfe1; background: #fff; border-radius: 10px; padding: .5em .9em; cursor: pointer; color: #3c4b50; font-weight: 700; }
 .mode-tab.on { background: var(--primary); color: #fff; border-color: var(--primary); }
 .ch-edit { border-collapse: collapse; width: 100%; min-width: 720px; }
-.ch-edit th { background: #f2ceed; border: 1px solid #c9b3c6; padding: .35rem; font-size: .88rem; }
+.ch-edit th { background: #e3efee; border: 1px solid #b9d2d0; padding: .35rem; font-size: .88rem; }
 .ch-edit td { border: 1px solid #e1e8ea; padding: 0; vertical-align: top; }
 .ch-edit td.n { text-align: center; font-weight: 700; width: 34px; vertical-align: middle; }
 .ch-edit td input, .ch-edit td textarea { border: 0; border-radius: 0; width: 100%; padding: .45em .5em; background: transparent; resize: vertical; }

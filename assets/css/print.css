@@ -124,18 +124,18 @@ body { font-family: 'Tajawal', sans-serif; color: #1f2a2e; font-size: 11.5pt; li
 /* ميثاق الأداء — بألوان النموذج الرسمي */
 .charter { margin: 3mm 0 5mm; break-inside: avoid; }
 .ch-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; }
-.ch-table td, .ch-table th { border: 0.45mm solid #074f6a; padding: 1.6mm 2mm; text-align: right; vertical-align: middle; word-wrap: break-word; }
-.ch-table .ch-title { text-align: center; color: #541b4d; font-weight: 800; font-size: 15pt; padding: 6mm 2mm; }
-.ch-table .ch-band { background: #fbece5; text-align: center; font-size: 13pt; font-weight: 700; }
-.ch-table .ch-head th, .ch-table thead th { background: #f2ceed; color: #1f2a2e; font-weight: 800; text-align: center; }
+.ch-table td, .ch-table th { border: 0.45mm solid var(--primary); padding: 1.6mm 2mm; text-align: right; vertical-align: middle; word-wrap: break-word; }
+.ch-table .ch-title { text-align: center; color: var(--primary); font-weight: 800; font-size: 15pt; padding: 6mm 2mm; }
+.ch-table .ch-band { background: #eef5f4; text-align: center; font-size: 13pt; font-weight: 700; }
+.ch-table .ch-head th, .ch-table thead th { background: var(--primary); color: #fff; font-weight: 800; text-align: center; }
 .ch-table .ch-n { text-align: center; font-weight: 700; }
 .ch-table .ch-row td:not(:nth-child(2)) { text-align: center; }
 .ch-table .ch-row td { height: 9mm; }
-.ch-table .ch-total td { background: #f2ceed; font-weight: 700; text-align: center; }
+.ch-table .ch-total td { background: #f7f0dc; font-weight: 700; text-align: center; }
 .ch-table tbody tr:nth-child(even) td { background: transparent; }
-.ch-table .ch-total td { background: #f2ceed; }
+.ch-table .ch-total td { background: #f7f0dc; }
 .ch-table tbody th { background: #fff; color: #1f2a2e; width: auto; }
-.charter.manual .ch-cap { border: 0.45mm solid #074f6a; border-bottom: 0; text-align: center; color: #541b4d; font-weight: 800; font-size: 15pt; padding: 5mm 2mm; }
+.charter.manual .ch-cap { border: 0.45mm solid var(--primary); border-bottom: 0; text-align: center; color: var(--primary); font-weight: 800; font-size: 15pt; padding: 5mm 2mm; }
 .charter.manual .ch-table { margin: 0; }
 .charter-img img { max-height: 225mm; }
 
@@ -151,3 +151,23 @@ body { font-family: 'Tajawal', sans-serif; color: #1f2a2e; font-size: 11.5pt; li
 .att-page.land.with-title img { max-height: 141mm; }
 .att-missing { border: 0.4mm dashed #c0392b; color: #c0392b; padding: 6mm; border-radius: 2mm; break-inside: avoid; }
 .empty-doc { text-align: center; color: #6b7a80; padding-top: 40mm; }
+
+/* الصفحات النصية القصيرة: توزيع المحتوى على مساحة الصفحة */
+.p-short { min-height: 238mm; display: flex; flex-direction: column; }
+.p-short > .pg-title { margin-bottom: 0; }
+.p-short > .pg-title + * { margin-top: auto !important; }
+.p-short > :last-child { margin-bottom: auto !important; }
+.p-short .b-text { font-size: 12.5pt; line-height: 2.05; background: #f6faf9; border: 0.3mm solid #dce8e7; border-right: 1.6mm solid var(--accent); border-radius: 3mm; padding: 6mm 7mm; margin: 0 0 5mm; }
+.p-short .b-text p:last-child, .p-short .b-text ul:last-child, .p-short .b-text ol:last-child { margin-bottom: 0; }
+.p-short .b-text li { margin-bottom: 1.5mm; }
+.p-short .b-heading { font-size: 15pt; margin: 2mm 0 2.5mm; display: flex; align-items: center; gap: 2.5mm; }
+.p-short .b-heading::before { content: ''; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 1.2mm #d7e8e6; }
+.p-short .b-table { font-size: 12pt; margin: 0; }
+.p-short .b-table th, .p-short .b-table td { padding: 3.6mm 4mm; vertical-align: middle; }
+
+/* صفحة الختام */
+.cover.closing { break-before: page; }
+.closing .cl-text { font-family: 'Aref Ruqaa', 'Tajawal', serif; font-weight: 700; font-size: 66pt; line-height: 1.5; color: var(--primary); margin: 0 0 4mm; }
+.closing .c-div { margin-bottom: 7mm; }
+.closing .cl-name { font-size: 15pt; font-weight: 700; color: #52646a; }
+.cover.txt-light .cl-text, .cover.txt-light .cl-name { color: #fff; }
