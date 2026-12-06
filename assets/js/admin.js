@@ -416,6 +416,9 @@
         body.append(
           h('label', { class: 'field' }, h('span', null, 'عنوان الملف'), h('input', { type: 'text', value: b.title || '', placeholder: 'مثال: شهادة دورة…', oninput: set('title') })),
           b.src ? h('div', { class: 'file-chip' }, icon('fa-regular fa-file-pdf'), b.pages ? b.pages + ' صفحة' : 'ملف PDF', ' ', h('a', { href: fileSrc(b.src), target: '_blank', rel: 'noopener' }, 'فتح')) : '',
+          b.src ? h('label', { class: 'field' }, h('span', null, 'في النسخة المطبوعة'), h('select', { class: 'inp', onchange: (e) => { b.qr = e.target.value === 'qr'; if (!b.qr) delete b.qr; changed(); } },
+            h('option', { value: 'pages', selected: !b.qr }, 'إدراج صفحات الملف'),
+            h('option', { value: 'qr', selected: !!b.qr }, 'باركود يفتح الملف (لا يزيد عدد الصفحات)'))) : '',
           pendingNote(b.src), ' ',
           fileButton('application/pdf', b.src ? 'استبدال الملف' : 'اختيار ملف PDF', async (f) => {
             const info = await pdfInfo(f);

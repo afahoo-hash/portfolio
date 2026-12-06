@@ -124,7 +124,7 @@
         if (b.text) { pend.html += '<h3 class="b-heading">' + esc(b.text) + '</h3>'; pend.mm += HEAD_MM.h; hadHeading = true; }
         continue;
       }
-      if (b.type === 'pdf') {
+      if (b.type === 'pdf' && !b.qr) {
         if (!b.src) continue;
         let pages;
         try { pages = await rasterize(b.src); } catch (e) {
@@ -159,10 +159,22 @@
           break;
         case 'evidence': {
           const imgs = (b.images || []).filter((x) => x.src);
-          part = '<section class="b-evidence' + (imgs.length <= 2 ? ' small' : '') + '"><div class="ev-head">' + esc(b.title || 'شاهد') + '</div>' +
-            (b.desc ? '<p class="ev-desc">' + esc(b.desc) + '</p>' : '') +
-            (imgs.length ? '<div class="ev-grid' + (imgs.length === 1 ? ' one' : '') + '">' + imgs.map((x) => '<figure><img src="' + esc(x.src) + '" alt="">' + (x.caption ? '<figcaption>' + esc(x.caption) + '</figcaption>' : '') + '</figure>').join('') + '</div>' : '') +
+          const fig = (x) => '<figure><img src="' + esc(x.src) + '" alt="">' + (x.caption ? '<figcaption>' + esc(x.caption) + '</figcaption>' : '') + '</figure>';
+          const top = '<div class="ev-head">' + esc(b.title || 'شاهد') + '</div>' + (b.desc ? '<p class="ev-desc">' + esc(b.desc) + '</p>' : '');
+          // العنوان والوصف يبقيان مع أول صف من الصور فلا ينفصل العنوان وحده في آخر الصفحة
+          part = '<section class="b-evidence' + (imgs.length <= 2 ? ' small' : '') + '">' +
+            (imgs.length > 2
+              ? '<div class="ev-keep">' + top + '<div class="ev-grid">' + imgs.slice(0, 2).map(fig).join('') + '</div></div><div class="ev-grid">' + imgs.slice(2).map(fig).join('') + '</div>'
+              : top + (imgs.length ? '<div class="ev-grid' + (imgs.length === 1 ? ' one' : '') + '">' + imgs.map(fig).join('') + '</div>' : '')) +
             '</section>';
+          break;
+        }
+        case 'pdf': {
+          if (!b.src) break;
+          if (!qrLoaded) { await loadScript(LIBS.qrcode); qrLoaded = true; }
+          const url = /^https?:/i.test(b.src) ? b.src : absUrl(b.src);
+          part = '<div class="qr-block"><div class="qr">' + qrSvg(url) + '</div><div class="qr-text"><strong>' + esc(b.title || 'ملف PDF') + '</strong>' +
+            '<span>' + (b.pages ? b.pages + ' صفحات — ' : '') + 'امسح الرمز بكاميرا الجوال لفتح الملف</span></div></div>';
           break;
         }
         case 'audio':
