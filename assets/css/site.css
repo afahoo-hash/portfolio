@@ -159,7 +159,9 @@ figcaption { color: var(--muted); font-size: .92rem; margin-top: .45rem; }
 .toc-card a i { color: var(--accent); margin-left: .4em; font-size: .8em; }
 .home-actions { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; margin-top: 1.2rem; }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
-.pager a { flex: 0 1 auto; }
+.pager a { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: start; }
+.pager a i { flex: none; }
+@media (max-width: 600px) { .pager { gap: .6rem; } .pager a { flex: 1 1 0; font-size: .9rem; padding: .55em .8em; } }
 .site-foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 1rem; }
 
 @media (max-width: 600px) {
